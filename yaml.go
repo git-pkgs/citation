@@ -472,7 +472,11 @@ func mappingColon(s string) int {
 				continue
 			}
 			if c == quote {
-				quote = 0
+				if quote == '\'' && i+1 < len(s) && s[i+1] == '\'' {
+					i++
+				} else {
+					quote = 0
+				}
 			}
 			continue
 		}

@@ -119,6 +119,19 @@ func TestScalarForms(t *testing.T) {
 	}
 }
 
+func TestEscapedQuoteBeforeColon(t *testing.T) {
+	doc, err := citation.Parse([]byte("keywords:\n  - 'Don''t: now'\n'it''s: x': value\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := doc.Get("keywords").Items(); len(got) != 1 || got[0].Text() != "Don't: now" {
+		t.Fatalf("sequence item: %v", got)
+	}
+	if got := doc.Get("it's: x").Text(); got != "value" {
+		t.Fatalf("quoted key: %q", got)
+	}
+}
+
 func TestAnchors(t *testing.T) {
 	doc, err := citation.Parse([]byte("authors: &team\n- name: Research Team\ncontact: *team\n"))
 	if err != nil {
