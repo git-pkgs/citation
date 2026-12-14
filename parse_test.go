@@ -82,6 +82,7 @@ func TestScalarForms(t *testing.T) {
 		{"plain", "title: https://example.org/a#fragment\n", "https://example.org/a#fragment", citation.String},
 		{"comment", "title: My title # ignored\n", "My title", citation.String},
 		{"single", "title: 'Ada''s work'\n", "Ada's work", citation.String},
+		{"escaped quote comment", "title: 'Don''t # now'\n", "Don't # now", citation.String},
 		{"escaped", "title: \"\\u00e9\\ntext\"\n", "é\ntext", citation.String},
 		{"literal", "title: |\n  First\n  Second\n", "First\nSecond\n", citation.String},
 		{"folded", "title: >-\n  First\n  Second\n", folded, citation.String},
@@ -115,6 +116,19 @@ func TestScalarForms(t *testing.T) {
 				t.Fatalf("got %v %q, want %v %q", got.Kind(), got.Text(), tc.kind, tc.want)
 			}
 		})
+	}
+}
+
+func TestEscapedQuoteBeforeColon(t *testing.T) {
+	doc, err := citation.Parse([]byte("keywords:\n  - 'Don''t: now'\n'it''s: x': value\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := doc.Get("keywords").Items(); len(got) != 1 || got[0].Text() != "Don't: now" {
+		t.Fatalf("sequence item: %v", got)
+	}
+	if got := doc.Get("it's: x").Text(); got != "value" {
+		t.Fatalf("quoted key: %q", got)
 	}
 }
 
