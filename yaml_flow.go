@@ -131,11 +131,20 @@ func scalar(text string, pos Position) Value {
 	case ".inf", ".Inf", ".INF", "+.inf", "+.Inf", "+.INF", "-.inf", "-.Inf", "-.INF", ".nan", ".NaN", ".NAN":
 		kind = Number
 	default:
-		if yamlNumber.MatchString(text) {
+		if looksNumeric(text) && yamlNumber.MatchString(text) {
 			kind = Number
 		}
 	}
 	return Value{kind: kind, text: strings.Clone(text), pos: pos}
+}
+
+// looksNumeric reports whether text could start a yamlNumber match: every
+// alternative requires a digit or '.' after an optional sign.
+func looksNumeric(s string) bool {
+	if s != "" && (s[0] == '+' || s[0] == '-') {
+		s = s[1:]
+	}
+	return s != "" && (s[0] == '.' || (s[0] >= '0' && s[0] <= '9'))
 }
 
 func (f *flowParser) collection(depth int) (Value, error) {
