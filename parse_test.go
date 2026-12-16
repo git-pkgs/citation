@@ -108,6 +108,7 @@ func TestScalarForms(t *testing.T) {
 		{"inline tab separation", "title:\tExample\n", exampleTitle, citation.String},
 		{"folded indented", "title: >-\n  first\n    indented\n  last\n", "first\n  indented\nlast", citation.String},
 		{"literal no final newline", "title: |-\n  first\n  last", "first\nlast", citation.String},
+		{"document end", "title: Example\n...\n", exampleTitle, citation.String},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -240,6 +241,10 @@ func TestReadLimitsAndErrors(t *testing.T) {
 	_, err = citation.Read(io.MultiReader(strings.NewReader("title: partial"), errorReader{want}), citation.ParseOptions{})
 	if !errors.Is(err, want) {
 		t.Fatalf("lost reader error: %v", err)
+	}
+	_, err = citation.Read(nil, citation.ParseOptions{})
+	if !errors.Is(err, citation.ErrType) {
+		t.Fatalf("nil reader: %v", err)
 	}
 	_, err = citation.ParseWithOptions([]byte(minimal), citation.ParseOptions{MaxBytes: -1})
 	if !errors.Is(err, citation.ErrOptions) {
